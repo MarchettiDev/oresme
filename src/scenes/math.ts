@@ -1,0 +1,390 @@
+import type { Scene } from "@/oresme/types";
+
+/**
+ * Escenas de matemática. Todas son paramétricas: los sliders no son un adorno,
+ * son el contenido — la idea es mover `m` y VER qué le pasa a la recta, no
+ * leer que "m es la pendiente".
+ */
+
+const W = 1280;
+const H = 720;
+
+export const lineal: Scene = {
+  id: "funcion-lineal",
+  title: "La recta y sus dos números",
+  description: "Qué hace la pendiente y qué hace la ordenada al origen. Mové los sliders.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [
+    { name: "m", label: "pendiente (m)", min: -3, max: 3, step: 0.1, value: 1 },
+    { name: "b", label: "ordenada (b)", min: -4, max: 4, step: 0.5, value: 1 },
+  ],
+  frames: {
+    plano: { at: [150, 96], w: 980, h: 470, x: [-6, 6], y: [-6, 6] },
+  },
+  steps: [
+    { kind: "text", at: [640, 56], text: "y = m·x + b", size: 34, note: "Dos números y ya tenés cualquier recta." },
+    { kind: "axes", frame: "plano", grid: true, numbers: true, xTick: 1, yTick: 1, xLabel: "x", yLabel: "y", duration: 1 },
+    {
+      kind: "plot",
+      frame: "plano",
+      fn: "m*x + b",
+      color: "accent",
+      width: 3.5,
+      duration: 1.2,
+      label: "y = ${m|1}·x + ${b|1}",
+      note: "La curva se redibuja sola con cada cambio de slider.",
+    },
+    {
+      kind: "dot",
+      frame: "plano",
+      at: [0, "b"],
+      r: 9,
+      color: "blue",
+      guides: true,
+      note: "b es dónde cruza el eje vertical: el punto de partida.",
+    },
+    // Carril izquierdo libre: la etiqueta de b no compite con la grilla.
+    { kind: "text", frame: "plano", at: [-4.3, "b + 0.8"], text: "b = ${b|1}", size: 20, mono: true, color: "blue", chip: true, parallel: true },
+    {
+      kind: "path",
+      frame: "plano",
+      points: [[0, "b"], [2, "b"], [2, "2*m + b"]],
+      color: "green",
+      dashed: true,
+      width: 2.5,
+      tag: "triangulo",
+    },
+    { kind: "bracket", frame: "plano", from: [0, "b"], to: [2, "b"], label: "avanzo 2", color: "green", offset: 22, tag: "triangulo" },
+    {
+      kind: "bracket",
+      frame: "plano",
+      from: [2, "b"],
+      to: [2, "2*m + b"],
+      label: "subo ${2*m|1}",
+      color: "green",
+      offset: 26,
+      tag: "triangulo",
+      note: "Pendiente = cuánto sube por cada paso a la derecha.",
+    },
+    {
+      kind: "text",
+      at: [640, 640],
+      text: "m = ${m|1} → por cada paso en x, y cambia ${m|1}",
+      size: 24,
+      color: "green",
+      chip: true,
+    },
+    { kind: "text", at: [640, 684], text: "Si m es negativa, la recta baja. Si m = 0, es horizontal.", size: 20, color: "muted" },
+  ],
+};
+
+export const exponencial: Scene = {
+  id: "crecimiento-exponencial",
+  title: "Lineal vs exponencial",
+  description: "Por qué lo exponencial siempre gana, aunque arranque perdiendo.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [
+    { name: "base", label: "base", min: 1.1, max: 3, step: 0.05, value: 1.6 },
+    { name: "k", label: "pendiente lineal", min: 1, max: 40, step: 1, value: 12 },
+  ],
+  frames: {
+    g: { at: [150, 110], w: 980, h: 450, x: [0, 12], y: [0, 260] },
+  },
+  steps: [
+    { kind: "text", at: [640, 56], text: "Lineal vs exponencial", size: 34 },
+    { kind: "axes", frame: "g", grid: true, numbers: true, xTick: 2, yTick: 50, xLabel: "tiempo", yLabel: "cantidad", duration: 1 },
+    {
+      kind: "plot",
+      frame: "g",
+      fn: "k*x",
+      color: "blue",
+      duration: 1.1,
+      label: "lineal: ${k|0}·x",
+      note: "La recta suma siempre lo mismo en cada paso.",
+    },
+    {
+      kind: "plot",
+      frame: "g",
+      fn: "base^x",
+      color: "accent",
+      duration: 1.4,
+      label: "exponencial: ${base|2}^x",
+      note: "La exponencial MULTIPLICA en cada paso.",
+    },
+    { kind: "wait", duration: 0.4 },
+    {
+      // En píxeles del lienzo: `w`/`h` de box y highlight nunca se escalan
+      // con el frame, solo su posición.
+      kind: "highlight",
+      at: [190, 300],
+      w: 300,
+      h: 175,
+      color: "muted",
+      label: "acá la lineal va ganando",
+      duration: 0.7,
+      tag: "nota",
+      note: "Al principio la exponencial parece inofensiva.",
+    },
+    { kind: "wait", duration: 0.6 },
+    // El lienzo acumula: saco la nota antes de cerrar para no tapar el remate.
+    { kind: "clear", tags: ["nota"], duration: 0.4 },
+    { kind: "text", at: [640, 630], text: "La lineal suma. La exponencial multiplica.", size: 26, color: "accent", chip: true },
+    {
+      kind: "text",
+      at: [640, 676],
+      text: "Por eso el cruce siempre llega: es cuestión de esperar lo suficiente.",
+      size: 20,
+      color: "muted",
+    },
+  ],
+};
+
+export const logaritmo: Scene = {
+  id: "logaritmo",
+  title: "El logaritmo, al revés",
+  description: "El log es la función que deshace la exponencial. Se ve espejada en la diagonal.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [{ name: "b", label: "base", min: 1.2, max: 5, step: 0.1, value: 2 }],
+  frames: {
+    g: { at: [230, 100], w: 820, h: 480, x: [-1, 9], y: [-1, 9] },
+  },
+  steps: [
+    { kind: "text", at: [640, 52], text: "Exponencial y logaritmo son la misma idea, dada vuelta", size: 30 },
+    { kind: "axes", frame: "g", grid: true, numbers: true, xTick: 2, yTick: 2, duration: 0.9 },
+    { kind: "plot", frame: "g", fn: "x", color: "muted", dashed: true, width: 2, duration: 0.7, label: "y = x" },
+    {
+      kind: "plot",
+      frame: "g",
+      fn: "b^x",
+      color: "accent",
+      duration: 1.2,
+      label: "y = ${b|1}^x",
+      labelAt: 2.7,
+      note: "Crece rapidísimo: en 3 pasos ya se fue del gráfico.",
+    },
+    {
+      kind: "plot",
+      frame: "g",
+      fn: "log(x, b)",
+      domain: [0.02, 9],
+      color: "blue",
+      duration: 1.2,
+      label: "y = log_${b|1}(x)",
+      note: "El log es el reflejo exacto sobre la diagonal.",
+    },
+    { kind: "dot", frame: "g", at: [1, 0], r: 8, color: "blue", label: "log(1) = 0" },
+    { kind: "dot", frame: "g", at: [0, 1], r: 8, color: "accent", label: "b⁰ = 1" },
+    {
+      kind: "text",
+      at: [640, 648],
+      text: "\"¿A qué exponente elevo ${b|1} para llegar a x?\" — eso es log_${b|1}(x)",
+      size: 24,
+      color: "blue",
+      chip: true,
+    },
+    { kind: "text", at: [640, 690], text: "Por eso el log aplasta números enormes en escalas manejables.", size: 19, color: "muted" },
+  ],
+};
+
+export const seno: Scene = {
+  id: "onda-seno",
+  title: "Amplitud, frecuencia y fase",
+  description: "Los tres controles de cualquier onda, uno por slider.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [
+    { name: "A", label: "amplitud", min: 0.2, max: 3, step: 0.1, value: 1.5 },
+    { name: "f", label: "frecuencia", min: 0.2, max: 4, step: 0.1, value: 1 },
+    { name: "p", label: "fase", min: -3.2, max: 3.2, step: 0.1, value: 0 },
+  ],
+  frames: {
+    g: { at: [140, 120], w: 1000, h: 420, x: [-6.5, 6.5], y: [-3.4, 3.4] },
+  },
+  steps: [
+    { kind: "text", at: [640, 56], text: "y = A · sen(f·x + φ)", size: 34 },
+    { kind: "axes", frame: "g", grid: true, numbers: true, xTick: 1.5708, yTick: 1, xLabel: "x", duration: 0.9 },
+    { kind: "plot", frame: "g", fn: "sin(x)", color: "muted", dashed: true, width: 2, duration: 0.8, label: "sen(x)", labelAt: -4.9 },
+    {
+      kind: "plot",
+      frame: "g",
+      fn: "A*sin(f*x + p)",
+      color: "accent",
+      width: 3.5,
+      duration: 1.2,
+      label: "tu onda",
+      note: "Comparala contra la punteada: esa es sen(x) pelada.",
+    },
+    {
+      kind: "bracket",
+      frame: "g",
+      from: [-6.2, 0],
+      to: [-6.2, "A"],
+      label: "A = ${A|1}",
+      color: "blue",
+      offset: -26,
+      note: "Amplitud: cuánto se estira para arriba y para abajo.",
+    },
+    {
+      kind: "text",
+      at: [640, 616],
+      text: "frecuencia ${f|1} → ${f|1} vueltas completas cada 2π",
+      size: 23,
+      color: "green",
+      chip: true,
+    },
+    { kind: "text", at: [640, 660], text: "fase φ = ${p|1} → corre la onda a izquierda o derecha", size: 23, color: "violet", chip: true },
+    { kind: "text", at: [640, 700], text: "Misma forma siempre: solo cambia el tamaño, el ritmo y el arranque.", size: 18, color: "muted" },
+  ],
+};
+
+export const derivada: Scene = {
+  id: "derivada",
+  title: "La derivada es una pendiente",
+  description: "Mové el punto y mirá cómo cambia la inclinación de la recta que toca la curva.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [{ name: "x0", label: "punto x", min: -3.4, max: 3.4, step: 0.05, value: -2 }],
+  frames: {
+    g: { at: [150, 100], w: 980, h: 460, x: [-4, 4], y: [-5, 5] },
+  },
+  steps: [
+    { kind: "text", at: [640, 52], text: "¿Qué tan empinada está la curva acá?", size: 32 },
+    { kind: "axes", frame: "g", grid: true, numbers: true, xTick: 1, yTick: 2, xLabel: "x", yLabel: "f(x)", duration: 0.9 },
+    { kind: "plot", frame: "g", fn: "0.35*x^3 - 1.5*x", color: "blue", width: 3.5, duration: 1.3, label: "f(x)" },
+    {
+      kind: "tangent",
+      frame: "g",
+      fn: "0.35*x^3 - 1.5*x",
+      at: "x0",
+      len: 1.2,
+      showSlope: true,
+      triangle: true,
+      color: "accent",
+      duration: 1,
+      note: "La tangente es la mejor recta que aproxima la curva en ese punto.",
+    },
+    { kind: "text", at: [640, 622], text: "derivada = pendiente de esa recta = f'(${x0|2})", size: 24, color: "accent", chip: true },
+    {
+      kind: "text",
+      at: [640, 666],
+      text: "Pendiente positiva → sube. Negativa → baja. Cero → cima o valle.",
+      size: 20,
+      color: "muted",
+    },
+  ],
+};
+
+export const integral: Scene = {
+  id: "integral",
+  title: "La integral es un área",
+  description: "Sumá rectángulos. Cuantos más, más se parece al área exacta.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [
+    { name: "n", label: "rectángulos", min: 1, max: 80, step: 1, value: 6 },
+    { name: "b", label: "límite derecho", min: 1, max: 6, step: 0.5, value: 4 },
+  ],
+  frames: {
+    g: { at: [150, 110], w: 980, h: 440, x: [-0.5, 6.5], y: [-1, 14] },
+  },
+  steps: [
+    { kind: "text", at: [640, 56], text: "Área bajo la curva, a fuerza de rectángulos", size: 32 },
+    { kind: "axes", frame: "g", grid: true, numbers: true, xTick: 1, yTick: 2, xLabel: "x", duration: 0.9 },
+    { kind: "plot", frame: "g", fn: "0.4*x^2 + 1", color: "blue", width: 3.5, duration: 1.1, label: "f(x) = 0.4x² + 1" },
+    {
+      kind: "riemann",
+      frame: "g",
+      fn: "0.4*x^2 + 1",
+      from: 0,
+      to: "b",
+      n: "n",
+      mode: "mid",
+      color: "accent",
+      duration: 1.4,
+      label: "suma de ${n|0} rectángulos ≈ ${suma|3}",
+      note: "Cada rectángulo es base × altura. Sumalos todos.",
+    },
+    {
+      kind: "bracket",
+      frame: "g",
+      from: [0, -0.6],
+      to: ["b", -0.6],
+      label: "de 0 a ${b|1}",
+      color: "green",
+      offset: 26,
+    },
+    {
+      kind: "text",
+      at: [640, 634],
+      text: "Valor exacto: 0.4·b³/3 + b = ${0.4*b^3/3 + b|3}",
+      size: 24,
+      color: "green",
+      chip: true,
+    },
+    { kind: "text", at: [640, 678], text: "Subí los rectángulos y mirá cómo la suma se acerca al exacto.", size: 20, color: "muted" },
+  ],
+};
+
+export const descenso: Scene = {
+  id: "descenso-gradiente",
+  title: "Bajar la montaña del error",
+  description: "Cómo un modelo corrige sus parámetros paso a paso. El paso de aprendizaje es un slider.",
+  category: "Matemática",
+  w: W,
+  h: H,
+  params: [{ name: "lr", label: "paso de aprendizaje", min: 0.05, max: 0.62, step: 0.01, value: 0.22 }],
+  frames: {
+    g: { at: [170, 110], w: 940, h: 440, x: [-2.2, 2.2], y: [-0.3, 2] },
+  },
+  steps: [
+    { kind: "text", at: [640, 56], text: "¿Cómo aprende una máquina?", size: 34 },
+    { kind: "axes", frame: "g", grid: true, xTick: 1, yTick: 0.5, xLabel: "parámetro w", yLabel: "error", duration: 0.9 },
+    { kind: "plot", frame: "g", fn: "0.42*x^2", color: "blue", width: 3.5, duration: 1.3, label: "curva de error" },
+    {
+      kind: "dot",
+      frame: "g",
+      at: [-1.9, "0.42*1.9^2"],
+      r: 10,
+      label: "arranca acá",
+      note: "Un parámetro cualquiera al azar: se equivoca mucho.",
+    },
+    { kind: "arrow", frame: "g", from: [-1.9, "0.42*1.9^2"], to: ["-1.9*(1-lr)", "0.42*(1.9*(1-lr))^2"], color: "accent", duration: 0.6 },
+    { kind: "dot", frame: "g", at: ["-1.9*(1-lr)", "0.42*(1.9*(1-lr))^2"], r: 8, duration: 0.3 },
+    { kind: "arrow", frame: "g", from: ["-1.9*(1-lr)", "0.42*(1.9*(1-lr))^2"], to: ["-1.9*(1-lr)^2", "0.42*(1.9*(1-lr)^2)^2"], color: "accent", duration: 0.6 },
+    { kind: "dot", frame: "g", at: ["-1.9*(1-lr)^2", "0.42*(1.9*(1-lr)^2)^2"], r: 8, duration: 0.3 },
+    { kind: "arrow", frame: "g", from: ["-1.9*(1-lr)^2", "0.42*(1.9*(1-lr)^2)^2"], to: ["-1.9*(1-lr)^3", "0.42*(1.9*(1-lr)^3)^2"], color: "accent", duration: 0.6 },
+    { kind: "dot", frame: "g", at: ["-1.9*(1-lr)^3", "0.42*(1.9*(1-lr)^3)^2"], r: 8, duration: 0.3 },
+    { kind: "arrow", frame: "g", from: ["-1.9*(1-lr)^3", "0.42*(1.9*(1-lr)^3)^2"], to: ["-1.9*(1-lr)^4", "0.42*(1.9*(1-lr)^4)^2"], color: "accent", duration: 0.6 },
+    {
+      kind: "dot",
+      frame: "g",
+      at: ["-1.9*(1-lr)^5", "0.42*(1.9*(1-lr)^5)^2"],
+      r: 11,
+      color: "green",
+      duration: 0.5,
+      note: "Con un paso muy grande, rebota. Con uno muy chico, no llega.",
+    },
+    { kind: "pulse", frame: "g", at: ["-1.9*(1-lr)^5", "0.42*(1.9*(1-lr)^5)^2"], r: 20, color: "green", duration: 1.8 },
+    {
+      kind: "text",
+      at: [640, 626],
+      text: "cada paso: un poco menos de error",
+      size: 26,
+      color: "green",
+      parallel: true,
+      chip: true,
+    },
+    { kind: "text", at: [640, 672], text: "Paso = ${lr|2}. Muy grande rebota, muy chico tarda una eternidad.", size: 20, color: "muted" },
+  ],
+};
+
+export const mathScenes = [lineal, exponencial, logaritmo, seno, derivada, integral, descenso];
