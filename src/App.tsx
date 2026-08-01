@@ -40,6 +40,8 @@ export default function App() {
   const [focus, setFocus] = useState<Box | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  /** Escena que el hash de la URL representa hoy, serializada. */
+  const hashScene = useRef<string | null>(null);
 
   const timeline = useMemo(() => buildTimeline(scene), [scene]);
   const player = usePlayer(timeline.total);
@@ -55,12 +57,23 @@ export default function App() {
   useEffect(() => {
     sceneFromHash().then((shared) => {
       if (!shared) return;
+      hashScene.current = JSON.stringify(shared);
       setScene(shared);
       setParams(defaultParams(shared));
       toast.show(`Escena compartida cargada: ${shared.title}`, "ok");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // El enlace de la barra tiene que describir lo que está en pantalla. Apenas
+  // la escena deja de coincidir con la compartida —cambio de escena o edición—
+  // el hash se retira, para que recargar no resucite una versión vieja.
+  useEffect(() => {
+    if (!location.hash.includes("s=")) return;
+    if (hashScene.current === JSON.stringify(scene)) return;
+    hashScene.current = null;
+    history.replaceState(null, "", location.pathname + location.search);
+  }, [scene]);
 
   const openScene = useCallback(
     (next: Scene) => {
@@ -130,6 +143,7 @@ export default function App() {
       toast.show("La escena es muy grande para un enlace; usá el export .json", "error");
       return;
     }
+    hashScene.current = JSON.stringify(scene);
     history.replaceState(null, "", url);
     toast.show((await copyText(url)) ? "Enlace copiado" : "Enlace en la barra de direcciones", "ok");
   }, [scene, toast]);

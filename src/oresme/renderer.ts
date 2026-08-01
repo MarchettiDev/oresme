@@ -15,6 +15,12 @@ export interface RenderOptions {
   timeline?: Timeline;
   /** Sin animaciones cíclicas: respeta `prefers-reduced-motion`. */
   reducedMotion?: boolean;
+  /**
+   * Omite el fondo, para pegar el resultado sobre otra cosa. No toca el color
+   * de fondo del tema: los chips lo siguen necesitando para tapar los trazos
+   * que quedan debajo del texto.
+   */
+  transparent?: boolean;
 }
 
 /** Mapea coordenadas de un frame (dominio matemático) a píxeles del lienzo. */
@@ -78,7 +84,7 @@ export function renderScene(surface: Surface, scene: Scene, t: number, options: 
   const timeline = options.timeline ?? buildTimeline(scene);
   const env: Env = { t, ...defaultParams(scene), ...(options.params ?? {}) };
 
-  surface.background(theme.colors.bg);
+  surface.background(options.transparent ? "none" : theme.colors.bg);
 
   for (const ts of timeline.steps) {
     const vis = visibilityAt(ts, t);
@@ -668,26 +674,30 @@ function drawBracket(step: Extract<Step, { kind: "bracket" }>, c: Ctx, color: st
   const b = pt(step.to, c.env, c.map);
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const off = step.offset ?? 18;
-  const nx = -Math.sin(ang) * off;
-  const ny = Math.cos(ang) * off;
-  const a2: Vec = [a[0] + nx, a[1] + ny];
-  const b2: Vec = [b[0] + nx, b[1] + ny];
+  // Normal UNITARIA: las marcas de los extremos miden siempre lo mismo y
+  // `offset: 0` (llave pegada al segmento) no divide por cero.
+  const ux = -Math.sin(ang);
+  const uy = Math.cos(ang);
+  const a2: Vec = [a[0] + ux * off, a[1] + uy * off];
+  const b2: Vec = [b[0] + ux * off, b[1] + uy * off];
   const tick = 7;
   const line = partial([a2, b2], c.e);
   c.s.polyline(line, { color, width: 2, alpha: c.alpha });
-  c.s.polyline([[a2[0] - nx * (tick / off), a2[1] - ny * (tick / off)], [a2[0] + nx * (tick / off), a2[1] + ny * (tick / off)]], {
+  c.s.polyline([[a2[0] - ux * tick, a2[1] - uy * tick], [a2[0] + ux * tick, a2[1] + uy * tick]], {
     color,
     width: 2,
     alpha: c.alpha,
   });
   if (c.e > 0.9)
-    c.s.polyline([[b2[0] - nx * (tick / off), b2[1] - ny * (tick / off)], [b2[0] + nx * (tick / off), b2[1] + ny * (tick / off)]], {
+    c.s.polyline([[b2[0] - ux * tick, b2[1] - uy * tick], [b2[0] + ux * tick, b2[1] + uy * tick]], {
       color,
       width: 2,
       alpha: c.alpha,
     });
   if (step.label && c.e > 0.6) {
-    chipText(c, interpolate(step.label, c.env), [(a2[0] + b2[0]) / 2 + nx * 0.6, (a2[1] + b2[1]) / 2 + ny * 0.6 + 6], {
+    // La etiqueta se aparta un poco más que la llave, del mismo lado.
+    const lead = off * 0.6 + Math.sign(off || 1) * 8;
+    chipText(c, interpolate(step.label, c.env), [(a2[0] + b2[0]) / 2 + ux * lead, (a2[1] + b2[1]) / 2 + uy * lead + 6], {
       size: 18,
       color,
       align: "center",

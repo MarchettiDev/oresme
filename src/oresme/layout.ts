@@ -1,6 +1,6 @@
 import { boundsOf, inflate, overlapArea, type Box } from "./geometry";
 import { renderScene, defaultParams } from "./renderer";
-import { RecordingSurface, type Ink } from "./surface";
+import { bestMeasurer, RecordingSurface, type Ink, type Measurer } from "./surface";
 import { buildTimeline } from "./timeline";
 import type { Env, Scene } from "./types";
 
@@ -31,7 +31,8 @@ export interface AuditOptions {
   padding?: number;
   /** Área mínima de solapamiento para reportar (px²). */
   minArea?: number;
-  measurer?: RecordingSurface["measure"];
+  /** Por defecto, métricas reales de fuente en el navegador. */
+  measurer?: Measurer;
 }
 
 /** Pasos cuyo texto se dibuja con chip de fondo: no colisionan con trazos. */
@@ -73,6 +74,7 @@ export function auditScene(scene: Scene, options: AuditOptions = {}): Finding[] 
   const minArea = options.minArea ?? 90;
   const chips = chippedSteps(scene);
   const decor = decorSteps(scene);
+  const measurer = options.measurer ?? bestMeasurer();
   const findings: Finding[] = [];
   const seen = new Set<string>();
 
@@ -80,9 +82,7 @@ export function auditScene(scene: Scene, options: AuditOptions = {}): Finding[] 
   const times = timeline.slides.map((s) => Math.max(0, s - 0.01));
 
   for (const t of times) {
-    const surface = options.measurer
-      ? new RecordingSurface(options.measurer)
-      : new RecordingSurface();
+    const surface = new RecordingSurface(measurer);
     renderScene(surface, scene, t, { params, timeline, reducedMotion: true });
 
     const texts = surface.ink.filter((i) => i.kind === "text" && i.text?.trim());
@@ -145,7 +145,7 @@ function short(text: string | undefined): string {
 
 /** Cajas de toda la tinta de un instante: alimenta el overlay del inspector. */
 export function inspect(scene: Scene, t: number, params?: Env): { step: string; box: Box; kind: Ink["kind"] }[] {
-  const surface = new RecordingSurface();
+  const surface = new RecordingSurface(bestMeasurer());
   renderScene(surface, scene, t, { params: { ...defaultParams(scene), ...(params ?? {}) }, reducedMotion: true });
   const out: { step: string; box: Box; kind: Ink["kind"] }[] = [];
   for (const ink of surface.ink) {

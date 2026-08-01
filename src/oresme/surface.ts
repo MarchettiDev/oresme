@@ -79,6 +79,14 @@ export interface SurfaceFonts {
   mono: string;
 }
 
+export const DEFAULT_FONTS: SurfaceFonts = {
+  sans: "Inter, ui-sans-serif, system-ui, sans-serif",
+  mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
+};
+
+/** Función que devuelve el ancho en píxeles de una línea de texto. */
+export type Measurer = (line: string, style: Pick<TextStyle, "size" | "mono" | "weight">) => number;
+
 /** Superficie sobre Canvas 2D. */
 export class CanvasSurface implements Surface {
   constructor(
@@ -201,6 +209,40 @@ export function approxMeasure(line: string, style: Pick<TextStyle, "size" | "mon
   return line.length * style.size * (style.mono ? 0.6 : 0.53);
 }
 
+const measurerCache = new Map<string, Measurer | null>();
+
+/**
+ * Medidor con las métricas REALES de la fuente. Es lo que separa una auditoría
+ * que sirve de una que adivina: la heurística por cantidad de caracteres se
+ * equivoca fácil en 20-40 px con texto proporcional, justo el margen donde
+ * viven los solapamientos que hay que detectar.
+ *
+ * Devuelve `null` fuera del navegador; ahí el llamador cae en `approxMeasure`.
+ */
+export function createTextMeasurer(fonts: SurfaceFonts = DEFAULT_FONTS): Measurer | null {
+  const key = `${fonts.sans}|${fonts.mono}`;
+  const cached = measurerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  let measurer: Measurer | null = null;
+  if (typeof document !== "undefined") {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (ctx) {
+      measurer = (line, style) => {
+        ctx.font = fontOf(style, fonts.sans, fonts.mono);
+        return ctx.measureText(line).width;
+      };
+    }
+  }
+  measurerCache.set(key, measurer);
+  return measurer;
+}
+
+/** El mejor medidor disponible en el entorno actual. */
+export function bestMeasurer(fonts?: SurfaceFonts): Measurer {
+  return createTextMeasurer(fonts) ?? approxMeasure;
+}
+
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -215,7 +257,7 @@ export class SvgSurface implements Surface {
     private w: number,
     private h: number,
     private fonts: SurfaceFonts,
-    private measurer: (line: string, style: Pick<TextStyle, "size" | "mono" | "weight">) => number = approxMeasure,
+    private measurer: Measurer = approxMeasure,
   ) {}
 
   setStep(id: string | null): void {
@@ -312,9 +354,7 @@ export class RecordingSurface implements Surface {
   readonly ink: Ink[] = [];
   private current: string | null = null;
 
-  constructor(
-    private measurer: (line: string, style: Pick<TextStyle, "size" | "mono" | "weight">) => number = approxMeasure,
-  ) {}
+  constructor(private measurer: Measurer = approxMeasure) {}
 
   setStep(id: string | null): void {
     this.current = id;

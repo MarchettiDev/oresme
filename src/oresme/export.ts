@@ -1,5 +1,12 @@
 import { renderScene, defaultParams } from "./renderer";
-import { CanvasSurface, SvgSurface, containTransform, type SurfaceFonts } from "./surface";
+import {
+  bestMeasurer,
+  CanvasSurface,
+  DEFAULT_FONTS,
+  SvgSurface,
+  containTransform,
+  type SurfaceFonts,
+} from "./surface";
 import { getTheme, type Theme } from "./theme";
 import { buildTimeline } from "./timeline";
 import type { Env, Scene } from "./types";
@@ -26,11 +33,6 @@ export interface FrameOptions {
   transparent?: boolean;
   reducedMotion?: boolean;
 }
-
-const DEFAULT_FONTS: SurfaceFonts = {
-  sans: "Inter, ui-sans-serif, system-ui, sans-serif",
-  mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
-};
 
 /** Dibuja un frame sobre un canvas ya dimensionado. */
 export function drawFrame(ctx: CanvasRenderingContext2D, opts: FrameOptions): void {
@@ -61,20 +63,11 @@ export async function exportPNG(opts: FrameOptions): Promise<Blob> {
 export function exportSVG(opts: FrameOptions): string {
   const theme = opts.theme ?? getTheme(opts.scene.theme);
   const fonts = opts.fonts ?? DEFAULT_FONTS;
-  // Se mide con un canvas real para que el texto no baile respecto al preview.
-  const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
-  const measurer = probe
-    ? (line: string, style: { size: number; mono?: boolean; weight?: number }) => {
-        probe.font = `${style.weight ?? (style.mono ? 400 : 600)} ${style.size}px ${
-          style.mono ? fonts.mono : fonts.sans
-        }`;
-        return probe.measureText(line).width;
-      }
-    : undefined;
-
-  const surface = new SvgSurface(opts.scene.w, opts.scene.h, fonts, measurer);
+  // Se mide con métricas reales para que el texto no baile respecto al preview.
+  const surface = new SvgSurface(opts.scene.w, opts.scene.h, fonts, bestMeasurer(fonts));
   renderScene(surface, opts.scene, opts.t, {
-    theme: opts.transparent ? { ...theme, colors: { ...theme.colors, bg: "none" } } : theme,
+    theme,
+    transparent: opts.transparent,
     params: opts.params,
     reducedMotion: true,
   });

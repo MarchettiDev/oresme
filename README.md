@@ -1,22 +1,34 @@
+<div align="center">
+
 # Oresme
 
-**Escenas explicativas animadas, definidas como datos.**
+**Animated explanatory scenes, defined as data.**
 
-Oresme es un motor de render y un estudio visual para construir las
-animaciones de pizarra que acompañan una demostración: una función que se
-dibuja sola mientras movés su pendiente, una integral que se llena de
-rectángulos hasta parecerse al área exacta, un algoritmo que descarta la mitad
-del problema en cada ronda.
+[![npm](https://img.shields.io/npm/v/oresme?color=ff7a29)](https://www.npmjs.com/package/oresme)
+[![CI](https://github.com/MarchettiDev/oresme/actions/workflows/ci.yml/badge.svg)](https://github.com/MarchettiDev/oresme/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![zero dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](package.json)
 
-No se anima a mano. Se describe **qué** ocurre y en **qué orden**; el motor
-resuelve el tiempo.
+[Español](README.es.md) · [Scene format](docs/formato-escena.md) · [Design rules](docs/reglas-de-dise%C3%B1o.md)
+
+</div>
+
+---
+
+Oresme is a rendering engine and a visual studio for building the chalkboard
+animations that carry a demonstration: a function that draws itself while you
+drag its slope, an integral filling with rectangles until it matches the exact
+area, an algorithm discarding half the problem each round.
+
+Nothing is animated by hand. You describe **what** happens and **in what
+order**; the engine resolves time.
 
 ```json
 {
-  "id": "mi-escena",
-  "title": "La recta",
+  "id": "my-scene",
+  "title": "The line",
   "w": 1280, "h": 720,
-  "params": [{ "name": "m", "label": "pendiente", "min": -3, "max": 3, "value": 1 }],
+  "params": [{ "name": "m", "label": "slope", "min": -3, "max": 3, "value": 1 }],
   "frames": { "g": { "at": [150, 96], "w": 980, "h": 470, "x": [-6, 6], "y": [-6, 6] } },
   "steps": [
     { "kind": "axes", "frame": "g", "grid": true, "numbers": true },
@@ -25,215 +37,245 @@ resuelve el tiempo.
 }
 ```
 
-Eso, con un slider al lado, ya es una clase de pendiente.
+That, with a slider next to it, is already a lesson on slope.
 
-## ¿Por qué Oresme?
+## Why "Oresme"?
 
-Nicole Oresme, París, hacia 1350. Para explicar cómo cambia una cantidad con el
-tiempo hizo algo que nadie había hecho antes: **la dibujó**. Puso el tiempo en
-un eje, la intensidad en el otro, y sombreó la figura que quedaba debajo —su
-*latitud de las formas*—. Con ese dibujo demostró el teorema de la velocidad
-media: el área bajo la curva era la respuesta.
+Nicole Oresme, Paris, around 1350. To explain how a quantity changes over time
+he did something nobody had done before: **he drew it**. Time on one axis,
+intensity on the other, and he shaded the figure underneath — his *latitude of
+forms*. With that drawing he proved the mean speed theorem: the area under the
+curve was the answer.
 
-Inventó el gráfico de función unos trescientos años antes que Descartes, por la
-misma razón por la que existe esta herramienta: hay ideas que solo se terminan
-de entender cuando se las ve moverse.
+He invented the graph of a function some three hundred years before Descartes,
+for the same reason this tool exists — some ideas only click once you watch
+them move.
 
 ---
 
-## ¿Para qué fue creado?
+## What it was built for
 
-Oresme nació para un uso concreto: acompañar clases y demostraciones de
-**análisis matemático** con material que se explica solo, sin depender de una
-pizarra ni de animar cuadro por cuadro.
+Oresme was built for a specific job: to support lectures and demonstrations in
+**mathematical analysis** with material that explains itself, without relying
+on a whiteboard or animating frame by frame.
 
-- **Dar una clase o una charla.** Modo presentación a pantalla completa, avance
-  por bloques con las flechas del teclado, y notas del expositor que el público
-  nunca ve.
-- **Razonar en vivo.** Los parámetros de la escena son sliders: mover la
-  pendiente, la base de un logaritmo o el número de rectángulos de una suma de
-  Riemann cambia la figura al instante, sin volver a exportar nada.
-- **Demostrar, no solo ilustrar.** Ejes con coordenadas reales, curvas
-  muestreadas, tangentes calculadas por diferencias finitas, área bajo la
-  curva: el motor entiende matemática, no solo dibuja líneas.
-- **Publicar el resultado.** Cada escena se exporta a video WebM, PNG o SVG
-  vectorial, en cualquier relación de aspecto, lista para una diapositiva, un
-  paper o un video.
+- **Teach a class or give a talk.** Full-screen presenter mode, block-by-block
+  advance with the arrow keys, and speaker notes the audience never sees.
+- **Reason live.** Scene parameters are sliders: changing a slope, the base of
+  a logarithm, or the number of rectangles in a Riemann sum reshapes the figure
+  instantly — no re-export, no reload.
+- **Demonstrate, not just illustrate.** Real coordinate systems, sampled
+  curves, tangents computed by finite differences, area under the curve. The
+  engine understands mathematics; it doesn't merely draw lines.
+- **Publish the result.** Every scene exports to WebM video, PNG, or vector
+  SVG, in any aspect ratio — ready for a slide deck, a paper, or a video.
 
-## ¿Cómo empezar?
+## Quick start
+
+### The studio
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Se abre en `http://localhost:5173`. No hay backend, ni cuenta, ni base de
-datos: todo corre en el navegador y tus escenas quedan guardadas en
-`localStorage`.
+Opens at `http://localhost:5173`. No backend, no account, no database:
+everything runs in the browser and your scenes live in `localStorage`.
 
 ```bash
-pnpm build      # verifica los tipos y arma el bundle de producción
-pnpm test       # 53 pruebas del motor y de la galería incluida
-pnpm typecheck  # solo tipos, sin build
+pnpm build      # typecheck + production bundle
+pnpm test       # 58 tests covering the engine and the bundled gallery
+pnpm typecheck  # types only
 ```
 
-## La idea de fondo
+### The engine, as a package
 
-El motor es una **función pura del tiempo**:
+The engine ships separately from the studio. It has **zero runtime
+dependencies** and no framework: give it a `<canvas>` and it draws.
+
+```bash
+npm install oresme     # or: pnpm add oresme
+```
 
 ```ts
-renderScene(surface, scene, t);   // mismo t → mismo frame, siempre
+import { renderScene, CanvasSurface, containTransform, buildTimeline } from "oresme";
+
+const scene = {
+  id: "sine", title: "Sine", w: 1280, h: 720,
+  frames: { g: { at: [140, 120], w: 1000, h: 480, x: [-6.5, 6.5], y: [-2, 2] } },
+  steps: [
+    { kind: "axes", frame: "g", grid: true, numbers: true },
+    { kind: "plot", frame: "g", fn: "sin(x)", color: "accent", label: "sin(x)" },
+  ],
+};
+
+const ctx = document.querySelector("canvas").getContext("2d");
+const transform = containTransform(scene.w, scene.h, ctx.canvas.width, ctx.canvas.height);
+const surface = new CanvasSurface(ctx, transform, {
+  sans: "Inter, sans-serif",
+  mono: "ui-monospace, monospace",
+});
+
+renderScene(surface, scene, 2.5);            // draw the frame at t = 2.5s
+buildTimeline(scene).total;                  // total duration, in seconds
 ```
 
-No hay estado escondido entre frames. De esa única decisión de diseño salen
-gratis:
+Also exported: `exportSVG` and `exportPNG` for stills, `recordWebM` for video,
+`auditScene` for the layout audit, `encodeScene`/`decodeScene` for shareable
+URLs, and `validateScene` for checking untrusted scene JSON.
 
-- **scrub exacto** — arrastrar la línea de tiempo es evaluar `t`, no rebobinar
-  una animación;
-- **grabación cuadro a cuadro** — el video se renderiza fuera de pantalla a la
-  resolución final, no capturando la pantalla;
-- **export vectorial** — el mismo código de dibujo alimenta un `<canvas>` o un
-  SVG;
-- **pruebas reales** — se puede afirmar cosas sobre un frame concreto sin abrir
-  un navegador.
+## The core idea
 
-El dibujo pasa por una interfaz mínima, `Surface`, con tres implementaciones:
-canvas (previsualización y video), SVG (láminas vectoriales) y una que no
-pinta nada sino que **registra geometría** — la base de la revisión de layout.
+The engine is a **pure function of time**:
 
-## Conceptos
+```ts
+renderScene(surface, scene, t);   // same t → same frame, always
+```
 
-**Escena** — un objeto con tamaño, tema, parámetros, sistemas de coordenadas y
-una lista de pasos.
+There is no hidden state between frames. That single design decision buys, for
+free:
 
-**Paso** — una unidad de dibujo con su propia duración. Por defecto se
-encadenan uno tras otro; con `"parallel": true`, un paso arranca junto con el
-anterior.
+- **exact scrubbing** — dragging the timeline evaluates `t`, it doesn't rewind
+  an animation;
+- **frame-accurate recording** — video renders off-screen at final resolution
+  rather than capturing the screen;
+- **vector export** — the same drawing code feeds a `<canvas>` or an SVG;
+- **real tests** — you can assert things about a specific frame without opening
+  a browser.
 
-**Frame** — un rectángulo del lienzo con su propio sistema de coordenadas
-matemático (`x: [-6, 6]`, `y: [-6, 6]`, eje Y hacia arriba, como en cualquier
-gráfico de función). Los pasos que declaran `frame` trabajan en unidades del
-dominio, no en píxeles.
+Drawing goes through a minimal `Surface` interface with three implementations:
+canvas (preview and video), SVG (vector plates), and one that paints nothing
+and instead **records geometry** — the foundation of the layout audit.
 
-**Parámetro** — un slider. Su nombre queda disponible como variable en
-cualquier expresión de la escena.
+## Concepts
 
-**Expresión** — cualquier campo numérico acepta una cadena: `"2*m + 1"`,
-`"0.42*x^2"`, `"log(x, b)"`. Las evalúa un parser propio, sin `eval`, con las
-funciones matemáticas habituales. En los textos se interpolan con `${expr}` o
-`${expr|2}` para fijar la cantidad de decimales.
+**Scene** — an object with a size, a theme, parameters, coordinate systems, and
+a list of steps.
 
-**`clear`** — el lienzo **acumula**: lo dibujado permanece hasta que algo lo
-saca. `clear` es la única forma de retirar tinta, sea todo el lienzo o solo los
-pasos de una etiqueta (`tag`).
+**Step** — one drawing unit with its own duration. Steps chain one after
+another by default; with `"parallel": true`, a step starts alongside the
+previous one.
 
-## Pasos disponibles
+**Frame** — a rectangle of the canvas carrying its own mathematical coordinate
+system (`x: [-6, 6]`, `y: [-6, 6]`, Y pointing up, as in any function graph).
+Steps that declare a `frame` work in domain units, not pixels.
 
-| Paso        | Para qué |
-|-------------|----------|
-| `axes`      | Ejes de un frame, con ticks, números y grilla |
-| `plot`      | Curva `y = f(x)` trazada progresivamente |
-| `area`      | Área bajo una curva entre dos límites |
-| `riemann`   | Rectángulos de Riemann (izquierda, derecha o punto medio) |
-| `tangent`   | Recta tangente en un punto, con pendiente y triángulo característico |
-| `path`      | Polilínea, opcionalmente suavizada o cerrada |
-| `arrow`     | Flecha recta o curva, con etiqueta |
-| `text`      | Texto con aparición gradual, salto de línea, ancho máximo y fondo propio |
-| `dot`       | Punto que aparece, con etiqueta y guías hacia los ejes |
-| `pulse`     | Anillo que late para resaltar algo ya dibujado |
-| `box`       | Caja redondeada con etiqueta centrada |
-| `highlight` | Rectángulo suave para señalar una zona del lienzo |
-| `bracket`   | Llave de medida entre dos puntos |
-| `wait`      | Pausa narrativa |
-| `clear`     | Desvanece lo dibujado, todo o por etiqueta |
+**Parameter** — a slider. Its name becomes a variable available in every
+expression in the scene.
 
-La referencia completa de campos está en
-[`docs/formato-escena.md`](docs/formato-escena.md).
+**Expression** — any numeric field accepts a string: `"2*m + 1"`, `"0.42*x^2"`,
+`"log(x, b)"`. A purpose-built parser evaluates them — no `eval` — with the
+usual mathematical functions. Text interpolates them with `${expr}` or
+`${expr|2}` to fix the number of decimals.
 
-## Revisión de layout
+**`clear`** — the canvas **accumulates**: whatever is drawn stays until
+something removes it. `clear` is the only way to take ink off, either the whole
+canvas or just the steps carrying a given `tag`.
 
-Oresme incluye un auditor que mide el dibujo real y avisa cuando dos elementos
-se superponen.
+## Available steps
 
-No es un detalle menor: en este tipo de gráficos, el error más caro casi nunca
-es un bug — es una flecha encima de un texto que en una previsualización chica
-pasa inadvertida y en el proyector arruina la lámina. El auditor evalúa el
-**final de cada bloque** —donde se acumula todo lo dibujado hasta ese punto— y
-compara cajas reales en vez de confiar en el ojo:
+| Step        | What it does |
+|-------------|--------------|
+| `axes`      | Axes for a frame, with ticks, numbers, and a grid |
+| `plot`      | Curve `y = f(x)`, drawn progressively |
+| `area`      | Area under a curve between two bounds |
+| `riemann`   | Riemann rectangles (left, right, or midpoint) |
+| `tangent`   | Tangent line at a point, with slope and characteristic triangle |
+| `path`      | Polyline, optionally smoothed or closed |
+| `arrow`     | Straight or curved arrow, with a label |
+| `text`      | Text with fade-in, line breaks, max width, and an optional backing chip |
+| `dot`       | Point that pops in, with a label and guides to the axes |
+| `pulse`     | Pulsing ring to draw attention to something already drawn |
+| `box`       | Rounded box with a centered label |
+| `highlight` | Soft rectangle to call out a region |
+| `bracket`   | Measurement brace between two points |
+| `wait`      | Narrative pause |
+| `clear`     | Fades drawn content away, all of it or by tag |
 
-- texto contra texto → error;
-- texto sobre un trazo → advertencia, salvo que declare un fondo propio
-  (`chip`), pensado justamente para eso;
-- cualquier elemento que se salga del lienzo → error.
+Full field reference in [`docs/formato-escena.md`](docs/formato-escena.md).
 
-En la app vive en la pestaña **Revisión**, con un inspector que dibuja las
-cajas sobre el lienzo. En el repositorio es una prueba automatizada: **una
-escena de la galería con superposiciones no pasa el CI**.
+## Layout audit
 
-Los criterios de diseño que surgieron de esta disciplina están documentados en
-[`docs/reglas-de-diseño.md`](docs/reglas-de-diseño.md).
+Oresme ships an auditor that measures the actual drawing and reports
+overlapping elements.
 
-## Atajos de teclado
+This is not a minor detail. In this kind of graphic the costliest mistake is
+almost never a bug — it's an arrow sitting on top of a label, invisible in a
+small preview and ruinous on a projector. The auditor evaluates the **end of
+each block**, where everything drawn so far piles up, and compares real
+bounding boxes using the browser's own font metrics instead of trusting the
+eye:
 
-| Tecla | Acción |
-|-------|--------|
-| `Espacio` | Reproducir / pausar |
-| `← →` | Mover 0,1 s |
-| `Shift + ← →` | Bloque anterior / siguiente |
-| `Home` `End` | Ir al principio / al final |
-| `R` | Reiniciar |
-| `F` | Modo presentación |
-| `I` | Inspector de cajas |
-| `G` `P` `S` | Grabar video · exportar PNG · exportar SVG |
-| `C` | Copiar enlace para compartir |
-| `1`–`4` | Relación de aspecto |
-| `?` | Ayuda |
+- text against text → error;
+- text over a stroke → warning, unless it declares a backing chip, which exists
+  precisely for that;
+- anything falling outside the canvas → error.
 
-En presentación: `→` avanza un bloque, `←` retrocede, `S` muestra u oculta las
-notas del expositor, `B` pone la pantalla en negro, `Esc` sale.
+In the studio it lives in the **Revisión** tab, with an inspector that draws
+the boxes over the canvas. In the repository it is an automated test: **a
+gallery scene with overlaps does not pass CI**.
 
-## Compartir una escena
+The design rules this discipline produced are written down in
+[`docs/reglas-de-diseño.md`](docs/reglas-de-dise%C3%B1o.md).
 
-El botón **Compartir** comprime la escena y la codifica en el hash de la URL.
-El enlace se abre en cualquier navegador con la escena ya cargada: sin
-servidor, sin cuenta, sin subir nada. Para escenas más grandes está el export a
-`.json`.
+## Keyboard shortcuts
 
-## Estructura del repositorio
+| Key | Action |
+|-----|--------|
+| `Space` | Play / pause |
+| `← →` | Step 0.1 s |
+| `Shift + ← →` | Previous / next block |
+| `Home` `End` | Jump to start / end |
+| `R` | Restart |
+| `F` | Presenter mode |
+| `I` | Box inspector |
+| `G` `P` `S` | Record video · export PNG · export SVG |
+| `C` | Copy shareable link |
+| `1`–`4` | Aspect ratio |
+| `?` | Help |
+
+In presenter mode: `→` advances one block, `←` goes back, `S` toggles speaker
+notes, `B` blanks the screen, `Esc` exits.
+
+## Sharing a scene
+
+**Compartir** compresses the scene and encodes it into the URL hash. The link
+opens in any browser with the scene already loaded: no server, no account,
+nothing uploaded. Larger scenes can travel as a `.json` export instead.
+
+## Repository layout
 
 ```
 src/
-  oresme/            motor: sin dependencias, sin React
-    types.ts           formato de escena
-    expr.ts            parser de expresiones (tokenizer + Pratt)
-    timeline.ts        reparto de los pasos en el tiempo
-    renderer.ts         dibujo de cada paso
-    surface.ts          canvas · SVG · registro de geometría
-    layout.ts           auditoría de colisiones
-    export.ts           PNG, SVG y WebM
-    share.ts            escena ⇄ URL
-  scenes/            galería incluida (matemática, algoritmos, sistemas)
-  components/        la aplicación (React)
+  oresme/            engine: no dependencies, no React
+    types.ts           scene format
+    expr.ts            expression parser (tokenizer + Pratt)
+    timeline.ts        distributes steps over time
+    renderer.ts        draws each step
+    surface.ts         canvas · SVG · geometry recorder
+    layout.ts          collision audit
+    export.ts          PNG, SVG, and WebM
+    share.ts           scene ⇄ URL
+  scenes/            bundled gallery (mathematics, algorithms, systems)
+  components/        the studio (React)
 ```
 
-El motor no sabe que existe React: `src/oresme` se puede llevar a cualquier
-proyecto que tenga un `<canvas>`.
+The engine does not know React exists — `src/oresme` drops into any project
+with a `<canvas>`.
 
-## Accesibilidad
+## Accessibility
 
-Toda acción tiene atajo de teclado y la línea de tiempo es un `slider`
-navegable con flechas. La interfaz ofrece tema claro y oscuro, y el lienzo
-cuenta con cuatro temas —incluido uno de alto contraste—. Con
-`prefers-reduced-motion` activo, las animaciones cíclicas se desactivan y se
-muestra el estado final.
+Every action has a keyboard shortcut and the timeline is a `slider` navigable
+with arrow keys. The interface offers light and dark themes, and the canvas has
+four — including a high-contrast one. With `prefers-reduced-motion` active,
+looping animations are disabled.
 
-## Publicar en GitHub Pages
+## Publishing to GitHub Pages
 
-Hay un workflow listo. Para activarlo: **Settings → Pages → Source: GitHub
-Actions**, y luego correr *Publicar en GitHub Pages* desde la pestaña Actions.
-El build usa la variable `ORESME_BASE` para que las rutas salgan con el
-prefijo `/<repositorio>/`.
+A workflow is ready to go. To enable it: **Settings → Pages → Source: GitHub
+Actions**, then run *Publicar en GitHub Pages* from the Actions tab. The build
+reads `ORESME_BASE` so paths carry the `/<repository>/` prefix.
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

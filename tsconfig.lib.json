@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationMap": true,
+    "declarationDir": "dist/lib",
+    "rootDir": "src/oresme",
+    "allowImportingTsExtensions": false,
+    "types": ["node"]
+  },
+  "include": ["src/oresme"],
+  "exclude": ["src/oresme/__tests__"]
+}

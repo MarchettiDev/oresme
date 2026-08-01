@@ -1,40 +1,73 @@
 {
   "name": "oresme",
   "version": "0.1.0",
-  "private": false,
-  "description": "Escenas explicativas animadas definidas como datos. Motor de render puro + estudio visual para clases, charlas y demos.",
+  "description": "Animated explanatory scenes defined as data. A pure-time rendering engine and visual studio for teaching mathematics, giving talks and producing explainer material.",
   "license": "MIT",
   "author": "Agustín Marchetti",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
+  "types": "./dist/lib/index.d.ts",
+  "module": "./dist/lib/oresme.js",
+  "main": "./dist/lib/oresme.js",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "import": "./dist/lib/oresme.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/lib",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarchettiDev/oresme.git"
+  },
+  "homepage": "https://github.com/MarchettiDev/oresme#readme",
+  "bugs": {
+    "url": "https://github.com/MarchettiDev/oresme/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm test && pnpm build:lib"
   },
   "keywords": [
-    "canvas",
     "animation",
-    "explainer",
+    "canvas",
+    "svg",
     "math",
-    "visualization",
+    "mathematics",
+    "calculus",
     "teaching",
-    "presentation"
+    "education",
+    "visualization",
+    "dataviz",
+    "explainer",
+    "presentation",
+    "declarative"
   ],
-  "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
-  },
   "devDependencies": {
     "@types/node": "^26.1.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.6.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
     "typescript": "^5.8.3",
     "vite": "^7.0.0",
     "vitest": "^3.2.0"

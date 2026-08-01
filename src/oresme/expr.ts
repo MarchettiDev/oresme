@@ -322,12 +322,15 @@ export function checkExpr(src: string): string | null {
 export function interpolate(text: string, env: Record<string, number>): string {
   if (!text.includes("${")) return text;
   return text.replace(/\$\{([^}]*)\}/g, (_, raw: string) => {
-    const [exprSrc, digitsRaw] = raw.split("|");
+    // Solo un `|dígitos` al FINAL cuenta como precisión: así el operador `||`
+    // sigue siendo utilizable dentro de la expresión.
+    const suffix = /^([\s\S]*?)\|\s*(\d+)\s*$/.exec(raw);
+    const exprSrc = suffix ? suffix[1] : raw;
+    const digits = suffix ? Number(suffix[2]) : undefined;
     try {
       const v = compile(exprSrc.trim())(env);
       if (!Number.isFinite(v)) return "—";
-      const digits = digitsRaw === undefined ? undefined : Number(digitsRaw);
-      if (digits !== undefined && Number.isFinite(digits)) return v.toFixed(digits);
+      if (digits !== undefined) return v.toFixed(Math.min(20, digits));
       return formatNumber(v);
     } catch {
       return "?";
