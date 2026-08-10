@@ -1,2 +1,9 @@
+# `packages` es obligatorio en pnpm 9 y opcional en pnpm 10. Sin este campo,
+# cualquier consumidor con pnpm 9 que instale el paquete desde git falla al
+# prepararlo (ERR_PNPM_PREPARE_PACKAGE), porque el prepare corre `pnpm install`
+# dentro de esta carpeta. Declarar la raíz mantiene la compatibilidad con ambas.
+packages:
+  - "."
+
 allowBuilds:
   esbuild: true
